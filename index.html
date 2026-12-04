@@ -1293,6 +1293,7 @@ details[open]>.ib{background:#f2e3bb;border-color:#b89a55}
 .pdet{margin:2px 4px 4px;padding:6px 10px;border:1px dashed #e3d6c2;border-radius:12px;background:#fffdf8;font-size:12.5px}
 .pdl{display:grid;grid-template-columns:22px 82px 1fr;gap:6px;padding:4px 0;border-top:1px dashed #efe5d6;align-items:start}.pdl:first-child{border-top:0}.pdi{text-align:center}.pdk{color:var(--muted)}.pdv{min-width:0;overflow-wrap:anywhere}
 .trainbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 10px;padding:8px 10px;border:1px solid #e6cf8f;border-radius:14px;background:#fffaf0;font-size:13px}
+.seat .jsel,.seat .jtag{grid-column:2/-1;justify-self:stretch}.jsel{max-width:100%;min-width:0;font-size:13px;padding:6px 8px;border-radius:10px}.jtag{font-size:12px;color:var(--muted);padding:2px 8px;border:1px dashed #ddd;border-radius:10px}
 .tsum{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:12px;user-select:none}.tsum::-webkit-details-marker{display:none}details[open]>.tsum .ib{background:#f2e3bb;border-color:#b89a55}
 .tip{display:inline-block;vertical-align:middle}.tip[open]{display:block}.tip .tipb{margin-top:6px;background:#fffdf5;border:1.5px solid #e9d9a8;border-radius:10px;padding:8px 10px;box-shadow:0 6px 18px rgba(0,0,0,.15);font-size:12px;line-height:1.45;color:var(--ink);font-weight:400;white-space:normal}
 .lv1box{display:flex;flex-direction:column;gap:8px}.lv1box.done{border-color:#7cc08a}.lv1h{font-weight:800;display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.lv1h small{font-weight:600;opacity:.85}.lv1c{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.55);border:1px dashed #e2d3ad}.lv1c.ok{border-style:solid;border-color:#9fd3a8;background:#f1faf2}.lv1c>i{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;background:#e9dcbc;color:#6b5a2e;font-size:14px}.lv1c.ok>i{background:none}.lv1c>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.lv1c>div>b{font-size:14px}.lv1n{font-size:20px;font-weight:800}
@@ -2063,13 +2064,14 @@ function showSetup(){
     <div class="hero"><i class="logo hero-logo"></i><div><div class="hero-t">เกมอิสรภาพทางการเงิน</div><div class="muted">Financial Freedom Board Game</div></div></div>
     ${onAvail()?`<div class="ol-card ol-entry"><div><h3>🌐 เล่นออนไลน์กับเพื่อน</h3><p class="muted">เข้าสู่ระบบ สร้างห้อง แล้วส่งเลขห้องให้เพื่อน</p></div><button class="pri" onclick="onBoot()">เล่นออนไลน์</button></div>`:''}
     <h2>ตั้งค่าเกม 6 ผู้เล่น</h2>
-    <p class="muted">ทุกคนจะสุ่มได้อาชีพจำลอง พร้อมเงินเดือน เงินเก็บ รายจ่าย และหนี้สิน ใครมีรายได้จากทรัพย์สินถึง 2 เท่าของรายจ่ายรวมก่อนเป็นผู้ชนะ เล่นผลัดกันบนเครื่องนี้ ช่องที่ตั้งเป็นบอทจะเล่นเอง</p>
+    <p class="muted">เลือกอาชีพเองหรือให้สุ่มก็ได้ (อาชีพซ้ำกันไม่ได้) แต่ละอาชีพมีเงินเดือน เงินเก็บ รายจ่าย และหนี้สิน ใครมีรายได้จากทรัพย์สินถึง 2 เท่าของรายจ่ายรวมก่อนเป็นผู้ชนะ เล่นผลัดกันบนเครื่องนี้ ช่องที่ตั้งเป็นบอทจะเล่นเอง</p>
     ${seats.map((s,i)=>`<div class="seat"><span class="tok" style="background:${COLORS[i]}"></span>
       <input id="seat${i}" value="${esc(s.n)}" aria-label="ชื่อผู้เล่น ${i+1}">
-      <div class="seg"><button data-s="${i}" data-b="0" class="${!s.bot?'on':''}">คน</button><button data-s="${i}" data-b="1" class="${s.bot?'on':''}">บอท</button></div></div>`).join('')}
+      <div class="seg"><button data-s="${i}" data-b="0" class="${!s.bot?'on':''}">คน</button><button data-s="${i}" data-b="1" class="${s.bot?'on':''}">บอท</button></div>
+      ${jobSel(i,s.job!=null?s.job:-1,seats.map(x=>x.job!=null?x.job:-1),'setJob')}</div>`).join('')}
     <div class="fld"><label for="speed">ความเร็วบอท</label><select id="speed"><option value="900">ปกติ</option><option value="450">เร็ว</option><option value="1400">ช้า</option></select></div>
     <div class="btnrow" style="justify-content:flex-start;margin-top:10px">
-      <button class="pri" id="go">สุ่มอาชีพและเริ่มเกม</button>
+      <button class="pri" id="go">เริ่มเกม</button>
       ${saved&&saved.winner==null?`<button id="resume">เล่นต่อเกมที่บันทึกไว้ (รอบ ${saved.round})</button>`:''}
     </div>
     <h3 style="margin-top:18px;font-size:15px">กติกาย่อ <button class="sm" onclick="openWiki()">📖 เปิด Wiki ฉบับเต็ม</button></h3>${RULES}</div>`;
@@ -2096,8 +2098,15 @@ const RULES=`<ol class="rules">
 <li><b>❤ หัวใจต่ำ (2 หรือต่ำกว่า)</b>: ทุกวันเงินเดือนจ่ายค่ารักษา 20% ของเงินเดือน · ตกงานมาจากช่องตกงานหรือการ์ดตกงานเท่านั้น · เมื่อระบบใช้กติกาอัตโนมัติ (กู้อัตโนมัติ ค่ารักษา ล้มละลาย) จะมีกล่อง 📌 แจ้งสาเหตุ</li>
 <li><b>ชนะ Lv.1 🏆</b>: รายได้จากทรัพย์สิน (Passive Income) ถึง 2 เท่าของรายจ่ายรวม ได้ถ้วยข้างชื่อ เกมเล่นต่อได้ · <b>ชนะ Lv.2 💎</b>: ธุรกิจ A ระดับไดมอนด์ · <b>ชนะเกม</b> ต้องได้ทั้ง Lv.1 และ Lv.2 (เกมจบทันที) · กด "จบเกมและสรุปผล" ในแท็บผู้เล่นเพื่อจบเกมเมื่อไรก็ได้</li></ol>`;
 
+/* เลือกอาชีพเอง: seats[i].job = ดัชนี JOBS (−1/ไม่ใส่ = สุ่ม) · อาชีพซ้ำกันไม่ได้ ที่นั่งที่สุ่มได้จากอาชีพที่ยังไม่มีคนเลือก */
+function jobPick(){const n=JOBS.length,got=[],used=new Set();
+  seats.forEach((st,i)=>{const j=st&&st.job!=null?+st.job:-1;if(j>=0&&j<n&&!used.has(j)){got[i]=j;used.add(j)}else got[i]=-1});
+  const pool=shuffle(JOBS.map((_,i)=>i).filter(i=>!used.has(i)));
+  return got.map(j=>j>=0?j:(pool.length?pool.pop():Math.floor(Math.random()*n)))}
+function jobSel(i,cur,taken,fn){return `<select class="jsel" aria-label="อาชีพผู้เล่น ${i+1}" onchange="${fn}(${i},+this.value)"><option value="-1">🎲 สุ่มอาชีพ</option>${JOBS.map((j,k)=>`<option value="${k}" ${k===cur?'selected':''} ${taken.includes(k)&&k!==cur?'disabled':''}>${esc(j.n)} · ${B(j.sal)}</option>`).join('')}</select>`}
+function setJob(i,v){seats.forEach((s,j)=>{const e=$('#seat'+j);if(e)s.n=e.value});seats[i].job=v;showSetup()}
 function newGame(speed){
-  const S0jobs=JSON.parse(JSON.stringify(JOBS));const jobs=shuffle(JOBS.map((_,i)=>i));
+  const S0jobs=JSON.parse(JSON.stringify(JOBS));const jobs=jobPick();
   S={ob:48,jobs:S0jobs,listings:[],round:1,cur:0,phase:'roll',speed,props:{},prices:{},hist:{},decks:{},log:[],dice:[1],winner:null,freeComm:false,view:Math.max(0,seats.findIndex(x=>!x.bot)),
     players:seats.map((s,i)=>{const j=S0jobs[jobs[i]];return {id:i,uid:s.uid||null,name:s.n,bot:s.bot,color:COLORS[i],job:jobs[i],salary:j.sal,cash:j.cash,
       exp:{...j.e,extra:0},active:0,debt:{home:j.e.home*100,car:j.e.car*25,card:j.e.card*20},kids:0,kidCost:j.kc||rnd100(j.sal*.06),loan:0,dep:0,warn:0,deals:[],stocks:{},skills:[],
@@ -3880,7 +3889,7 @@ function onTag(){let t=$('#roomTag');if(!ON.code){if(t)t.remove();return}
   if(!t){t=document.createElement('span');t.id='roomTag';t.className='roomtag';t.setAttribute('role','button');t.title='ดูข้อมูลห้อง';t.onclick=onRoomInfo;const h=document.querySelector('header .logo')?.parentElement||document.querySelector('header');h.appendChild(t)}
   t.textContent='ห้อง '+ON.code+' ⓘ'}
 /* เวอร์ชันของไฟล์เกม (เปลี่ยนทุกครั้งที่แก้ระบบออนไลน์) · ส่งไปกับสถานะออนไลน์ เพื่อดูว่าใครยังเปิดเวอร์ชันเก่า */
-const BUILD='2026-11-19.27';
+const BUILD='2026-12-04.1';
 /* ป้ายเลขห้อง → ข้อมูลห้อง: เจ้าของห้อง · เครื่องที่คุมรอบ · สถานะผู้เล่นแต่ละคน */
 function onRoomInfo(){const r=ON.room;if(!r||!ON.code)return;
   const seatName=u=>{const q=S&&S.players&&S.players.find(x=>x.uid===u);if(q)return q.name;const s=Object.values(r.seats||{}).find(x=>x&&x.uid===u);return s?(s.name||'ผู้เล่น'):'—'};
@@ -3925,7 +3934,9 @@ function onLobby(r){
   const seat=i=>{const s=(r.seats||{})[i]||{t:'h'},bot=s.t==='b',on=s.uid&&ON.pres[s.uid];
     return `<div class="seat lb"><span class="tok" style="background:${COLORS[i]}"></span>
      <span class="lb-n">${bot?`🤖 บอท ${i+1}`:s.uid?`${on?'🟢':'⚪'} ${esc(s.name||'ผู้เล่น')}${s.uid===r.host?' <small class="muted">(เจ้าของห้อง)</small>':''}${s.uid===ON.user.uid?' <small class="pos">(คุณ)</small>':''}`:'<span class="muted">ว่าง · รอเพื่อนเข้าห้อง</span>'}</span>
-     ${host&&i>0?`<div class="seg"><button class="${!bot?'on':''}" onclick="onSeatT(${i},'h')">คน</button><button class="${bot?'on':''}" onclick="onSeatT(${i},'b')">บอท</button></div>`:''}</div>`};
+     ${host&&i>0?`<div class="seg"><button class="${!bot?'on':''}" onclick="onSeatT(${i},'h')">คน</button><button class="${bot?'on':''}" onclick="onSeatT(${i},'b')">บอท</button></div>`:''}
+     ${(s.uid&&s.uid===ON.user.uid)||(host&&bot)?jobSel(i,s.job!=null?+s.job:-1,taken,'onSeatJob'):(bot||s.uid)?`<span class="jtag">${s.job!=null&&JOBS[s.job]?esc(JOBS[s.job].n):'🎲 สุ่มอาชีพ'}</span>`:''}</div>`};
+  const taken=[...Array(n).keys()].map(i=>{const s=(r.seats||{})[i];return s&&s.job!=null?+s.job:-1});
   const open=[...Array(n).keys()].filter(i=>{const s=(r.seats||{})[i]||{t:'h'};return s.t==='h'&&!s.uid}).length;
   v.innerHTML=`<div class="setup onl">
    <div class="ol-code"><span class="muted">เลขห้อง</span><b>${r.code}</b><button class="sm" onclick="onShare()">📤 ส่งให้เพื่อน</button></div>
@@ -3938,6 +3949,9 @@ function onLobby(r){
     ${host?`<button class="pri" onclick="onStart()">เริ่มเกม${open?` (ที่ว่าง ${open} ที่ → บอท)`:''}</button>`:''}
     <button onclick="onLeave()">${host?'ยกเลิกห้อง':'ออกจากห้อง'}</button><button class="sm" onclick="onLogout()">ออกจากระบบ</button></div>
    <p class="muted" style="font-size:12px">ถ้าเผลอปิดหน้าจอหรือรีเฟรช ให้เปิดเว็บแล้วเข้าสู่ระบบบัญชีเดิม ระบบจะพากลับเข้าห้องนี้เอง</p></div>`}
+async function onSeatJob(i,v){const r=ON.room;if(!r)return;const s=(r.seats||{})[i]||{};if(!(s.uid===ON.user.uid||(r.host===ON.user.uid&&s.t==='b')))return;
+  if(v>=0&&Object.entries(r.seats||{}).some(([k,x])=>+k!==i&&x&&+x.job===v&&x.job!=null)){toast('มีคนเลือกอาชีพนี้แล้ว');onLobby(r);return}
+  await ON.be.set(`rooms/${ON.code}/seats/${i}/job`,v>=0?v:null)}
 async function onSetTrain(v){const r=ON.room;if(!r||r.host!==ON.user.uid)return;await ON.be.update('rooms/'+ON.code,{train:v?1:null})}
 async function onSetN(k){const r=ON.room;if(!r||r.host!==ON.user.uid)return;const up={n:k};
   for(let i=k;i<6;i++){const s=(r.seats||{})[i];if(s&&s.uid){up[`mem/${s.uid}`]=null;up[`seats/${i}`]={t:'h'}}}
@@ -3954,7 +3968,7 @@ async function onLeave(){const r=ON.room,uid=ON.user.uid,code=ON.code;if(!r)retu
     await ON.be.set(`rooms/${code}/left/${uid}`,true);onStop();await ON.be.remove(`rooms/${code}/on/${uid}`)}
   await ON.be.remove('users/'+uid+'/room');onHome()}
 async function onStart(){const r=ON.room;if(!r||r.host!==ON.user.uid)return;const n=r.n||4;
-  seats=[...Array(n).keys()].map(i=>{const s=(r.seats||{})[i]||{t:'h'};return s.uid?{n:s.name||('ผู้เล่น '+(i+1)),bot:false,uid:s.uid}:{n:'บอท '+(i+1),bot:true}});
+  seats=[...Array(n).keys()].map(i=>{const s=(r.seats||{})[i]||{t:'h'},job=s.job!=null?+s.job:-1;return s.uid?{n:s.name||('ผู้เล่น '+(i+1)),bot:false,uid:s.uid,job}:{n:'บอท '+(i+1),bot:true,job:s.t==='b'?job:-1}});
   ON.play=true;ON.ver=0;newGame(900);S.par=1;S.train=r.train?1:0;S.gid=NOW().toString(36);await onPush(true);
   await ON.be.update('rooms/'+ON.code,{status:'play',started:ON.be.now()})}
 
